@@ -567,10 +567,119 @@ select {
   margin: 0 0 16px;
   text-align: center;
 }
+#projectIntro {
+  width: min(460px, calc(100vw - 32px));
+  max-height: calc(100dvh - 48px);
+  margin: auto;
+  padding: 0;
+  overflow-y: auto;
+  border: 1px solid #191919;
+  background: #fff;
+  color: #191919;
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+#projectIntro::backdrop {
+  background: rgb(0 0 0 / 65%);
+}
+
+.project-intro-content {
+  padding: 32px;
+}
+
+#projectIntroTitle {
+  margin: 0 0 20px;
+  text-align: center;
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+#projectIntro p {
+  margin: 0 0 15px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+#projectIntro .project-intro-question {
+  margin-bottom: 20px;
+  text-align: center;
+  font-style: italic;
+}
+
+#projectIntro form {
+  margin-top: 24px;
+  text-align: center;
+}
+
+#projectIntro button {
+  padding: 10px 18px;
+  border: 1px solid #191919;
+  border-radius: 30px;
+  background: white;
+  color: #191919;
+  font: 14px Georgia, serif;
+  cursor: pointer;
+}
+
+#projectIntro button:hover {
+  background: #191919;
+  color: white;
+}
+
+#projectIntro button:focus-visible {
+  outline: 2px solid #191919;
+  outline-offset: 4px;
+}
+
+@media (max-width: 600px) {
+  .project-intro-content {
+    padding: 24px;
+  }
+}
+#projectIntro {
+  border-radius: 20px;
+  text-align: center;
+}
+
+#projectIntroTitle,
+#projectIntro p,
+#projectIntro form {
+  text-align: center;
+}
   </style>
 </head>
 
 <body>
+  <dialog id="projectIntro" aria-labelledby="projectIntroTitle">
+  <div class="project-intro-content">
+    <h2 id="projectIntroTitle">The Price of Luck</h2>
+
+    <p class="project-intro-question">
+      What makes an ordinary object lucky?
+    </p>
+
+    <p>
+      This project began with conversations about objects people treasure.
+      Through memory, coincidence, and belief, a necklace, pencil, or found
+      charm can gain value beyond its price.
+    </p>
+
+    <p>
+      Forty postcards pair objects with scanned hands. Stories on the back
+      explore their connections to luck, protection, and comfort.
+    </p>
+
+    <p>
+      The postcards are made to be shared, with space to write a message
+      and pass a little luck along to someone else.
+    </p>
+
+    <form method="dialog">
+      <button type="submit" autofocus>Explore the postcards</button>
+    </form>
+  </div>
+</dialog>
   <div class="page-background" aria-hidden="true">
   <div class="rainbow-layer is-visible"></div>
   <div class="rainbow-layer"></div>
@@ -1421,5 +1530,29 @@ postcardDownloads.addEventListener("close", () => {
 
   setTimeout(changeRainbow, holdTime);
 </script>
+<script>
+  const projectIntro = document.getElementById("projectIntro");
+  const introPreviousOverflow = document.body.style.overflow;
+
+  projectIntro.addEventListener("close", () => {
+    document.body.style.overflow = introPreviousOverflow;
+  });
+
+  projectIntro.addEventListener("click", event => {
+    if (event.target !== projectIntro) return;
+
+    const bounds = projectIntro.getBoundingClientRect();
+    const clickedOutside =
+      event.clientX < bounds.left ||
+      event.clientX > bounds.right ||
+      event.clientY < bounds.top ||
+      event.clientY > bounds.bottom;
+
+    if (clickedOutside) projectIntro.close();
+  });
+
+  projectIntro.showModal();
+  document.body.style.overflow = "hidden";
+</script>F
 </body>
 </html>
