@@ -647,6 +647,132 @@ select {
 #projectIntro form {
   text-align: center;
 }
+#postcard {
+  width: min(380px, calc(100vw - 32px), calc(66.6667dvh - 32px));
+  height: auto;
+  aspect-ratio: 2 / 3;
+  transition: width .35s ease;
+}
+
+#postcard.is-landscape {
+  width: min(650px, calc(100vw - 32px), calc(150dvh - 72px));
+  aspect-ratio: 3 / 2;
+}
+
+#postcard #objectBackImage {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #postcard {
+    transition: none;
+  }
+}
+#postcard.is-landscape #storyContent {
+  position: relative;
+  padding: 0;
+  overflow: hidden;
+}
+
+#postcard.is-landscape #objectBackImage {
+  position: absolute;
+  inset: auto;
+  left: 50%;
+  top: 50%;
+
+  /* Swap the image dimensions before rotating it. */
+  width: 66.6667%;
+  height: 150%;
+  max-width: none;
+  max-height: none;
+
+  object-fit: contain;
+  transform: translate(-50%, -50%) rotate(-90deg);
+  transform-origin: center;
+}
+.physical-book-link {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 4;
+  color: white;
+  font: 13px Georgia, serif;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-shadow: 0 1px 5px #000;
+}
+
+@media (max-width: 650px) {
+  .physical-book-link {
+    bottom: 55px;
+    right: 16px;
+  }
+}
+/* Physical Collection button — top right */
+.physical-book-link {
+  position: fixed;
+  top: 24px;
+  right: 20px;
+  bottom: auto;
+  left: auto;
+  z-index: 4;
+
+  padding: 10px 20px;
+  border: 1px solid #191919;
+  border-radius: 999px;
+  background: white;
+  color: #191919;
+
+  font: 16px Georgia, serif;
+  text-decoration: none;
+  text-shadow: none;
+}
+
+/* Selection buttons — above the scroll instruction */
+.selection-controls {
+  position: fixed;
+  top: auto;
+  right: auto;
+  bottom: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+}
+
+.selection-controls button {
+  padding: 10px 20px;
+  border: 1px solid #191919;
+  border-radius: 999px;
+  background: white;
+  color: #191919;
+  font: 16px Georgia, serif;
+  white-space: nowrap;
+}
+
+@media (max-width: 650px) {
+  .physical-book-link {
+    top: 68px;
+    right: 16px;
+    padding: 8px 14px;
+    font-size: 14px;
+  }
+
+  .selection-controls {
+    top: auto;
+    right: auto;
+    bottom: 65px;
+    left: 50%;
+    max-width: calc(100vw - 32px);
+  }
+}
   </style>
 </head>
 
@@ -688,6 +814,7 @@ select {
   <header>
     <h1 class="site-title">The Price of Luck</h1>
   </header>
+  <a class="physical-book-link" href="book.html">The Physical Collection </a>
   <aside class="archive-about" aria-labelledby="archive-about-title">
   <h2 id="archive-about-title">About the Archive</h2>
   <p>A collection of objects believed to carry luck, protection, and personal meaning.</p>
@@ -984,14 +1111,21 @@ select {
     }
 
     function setFace(showingStory) {
-      front.hidden = showingStory;
-      back.hidden = !showingStory;
+  postcard.classList.toggle("is-landscape", showingStory);
 
-      if (postcard.open) {
-        (showingStory ? showObject : showStory).focus({ preventScroll: true });
-      }
-    }
+  front.hidden = showingStory;
+  back.hidden = !showingStory;
 
+  if (showingStory) {
+    storyContent.scrollTop = 0;
+  }
+
+  if (postcard.open) {
+    (showingStory ? showObject : showStory).focus({
+      preventScroll: true
+    });
+  }
+}
     function showPhoto(object) {
       const fallback = document.createElement("span");
       fallback.textContent = "◇";
