@@ -757,21 +757,108 @@ select {
   white-space: nowrap;
 }
 
+
+.luck-weather {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: #52616c;
+}
+
+.weather-photo,
+.weather-sunlight,
+#weatherRain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.weather-photo {
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.weather-rainy {
+  background-image: url("images/rainy-sky.jpg");
+  background-color: #52616c;
+  filter: brightness(.65) saturate(.65);
+}
+
+.weather-sunny {
+  background-image: url("images/sunny-sky.jpg");
+  background-color: #b8d8eb;
+  opacity: 0;
+  transition: opacity 4s ease-in-out;
+}
+
+.weather-sunlight {
+  background: radial-gradient(
+    ellipse at 80% 5%,
+    rgb(255 244 193 / 55%),
+    rgb(255 222 163 / 12%) 40%,
+    transparent 75%
+  );
+  opacity: 0;
+  transition: opacity 4s ease-in-out;
+}
+
+#weatherRain {
+  opacity: .65;
+  transition: opacity 3s ease-in-out;
+}
+
+.luck-weather.is-sunny .weather-sunny,
+.luck-weather.is-sunny .weather-sunlight {
+  opacity: 1;
+}
+
+.luck-weather.is-sunny #weatherRain {
+  opacity: 0;
+}
+
+/* Keep the postcard stack above the weather. */
+#track {
+  position: relative;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .weather-sunny,
+  .weather-sunlight,
+  #weatherRain {
+    transition: none;
+  }
+}
+.physical-book-link {
+  top: auto;
+  left: auto;
+  right: 20px;
+  bottom: 24px;
+}
+
 @media (max-width: 650px) {
   .physical-book-link {
-    top: 68px;
-    right: 16px;
-    padding: 8px 14px;
-    font-size: 14px;
-  }
-
-  .selection-controls {
     top: auto;
-    right: auto;
-    bottom: 65px;
-    left: 50%;
-    max-width: calc(100vw - 32px);
+    left: auto;
+    right: 16px;
+    bottom: 100px;
   }
+}
+.physical-book-link {
+  transition: background-color .25s ease;
+}
+
+.physical-book-link:hover,
+.physical-book-link:focus-visible {
+  background-color: #787875;
+}
+.physical-book-link {
+  padding: 7px 14px;
+  font-size: 14px;
 }
   </style>
 </head>
@@ -806,9 +893,11 @@ select {
     </form>
   </div>
 </dialog>
-  <div class="page-background" aria-hidden="true">
-  <div class="rainbow-layer is-visible"></div>
-  <div class="rainbow-layer"></div>
+  <div class="luck-weather" id="luckWeather" aria-hidden="true">
+  <div class="weather-photo weather-rainy"></div>
+  <div class="weather-photo weather-sunny"></div>
+  <div class="weather-sunlight"></div>
+  <canvas id="weatherRain"></canvas>
 </div>
 
   <header>
@@ -1610,83 +1699,137 @@ postcardDownloads.addEventListener("close", () => {
   postcardDownloadUrls.length = 0;
 });
   </script>
-  <script>
-  const rainbowPhotos = [
-    "images/rainbow1.jpeg",
-    "images/rainbow2.jpeg",
-    "images/rainbow3.jpeg",
-    "images/rainbow4.jpeg",
-    "images/rainbow5.jpeg",
-  ];
+<script>
+(() => {
+  const weather = document.getElementById("luckWeather");
+  const canvas = document.getElementById("weatherRain");
+  const cardDialog = document.getElementById("postcard");
 
-  const rainbowLayers = document.querySelectorAll(".rainbow-layer");
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const holdTime = 8000;
-  const fadeTime = 5000;
+  if (!weather || !canvas || !cardDialog) return;
 
-  let currentPhoto = 0;
-  let visibleLayer = rainbowLayers[0];
-  let nextLayer = rainbowLayers[1];
+  const context = canvas.getContext("2d");
+  if (!context) return;
 
-  visibleLayer.style.backgroundImage = `url("${rainbowPhotos[0]}")`;
+  const reducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  );
 
-  async function changeRainbow() {
-    if (reduceMotion.matches || rainbowPhotos.length < 2) return;
+  const sunlightHoldTime = 8000;
 
-    currentPhoto = (currentPhoto + 1) % rainbowPhotos.length;
-    const path = rainbowPhotos[currentPhoto];
+  let width = 0;
+  let height = 0;
+  let drops = [];
+  let animationFrame = null;
+  let previousTime = 0;
+  let returnToRainTimer = null;
 
-    // Wait for the next photo to load before starting the fade.
-    const photo = new Image();
-    photo.src = path;
+  function resizeRain() {
+    width = window.innerWidth;
+    height = window.innerHeight;
 
-    try {
-      await photo.decode();
-    } catch {
-      setTimeout(changeRainbow, holdTime);
-      return;
-    }
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
 
-    if (reduceMotion.matches) return;
+    canvas.width = Math.round(width * pixelRatio);
+    canvas.height = Math.round(height * pixelRatio);
 
-    nextLayer.style.backgroundImage = `url("${path}")`;
-    nextLayer.style.zIndex = "1";
-    nextLayer.classList.add("is-visible");
+    context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
 
-    setTimeout(() => {
-      visibleLayer.classList.remove("is-visible");
-      visibleLayer.style.zIndex = "0";
+    const count = Math.min(180, Math.round(width / 9));
 
-      [visibleLayer, nextLayer] = [nextLayer, visibleLayer];
-      setTimeout(changeRainbow, holdTime);
-    }, fadeTime);
+    drops = Array.from({ length: count }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      length: 10 + Math.random() * 18,
+      speed: 320 + Math.random() * 240
+    }));
+
+    if (reducedMotion.matches) drawRain();
   }
 
-  setTimeout(changeRainbow, holdTime);
+  function drawRain() {
+    context.clearRect(0, 0, width, height);
+    context.strokeStyle = "rgba(230, 240, 255, 0.45)";
+    context.lineWidth = 1;
+    context.beginPath();
+
+    for (const drop of drops) {
+      context.moveTo(drop.x, drop.y);
+      context.lineTo(drop.x - 4, drop.y + drop.length);
+    }
+
+    context.stroke();
+  }
+
+  function animateRain(time) {
+    const seconds = previousTime
+      ? Math.min((time - previousTime) / 1000, .05)
+      : 0;
+
+    previousTime = time;
+
+    for (const drop of drops) {
+      drop.y += drop.speed * seconds;
+      drop.x -= drop.speed * .16 * seconds;
+
+      if (drop.y > height + drop.length) {
+        drop.y = -drop.length;
+        drop.x = Math.random() * width;
+      }
+
+      if (drop.x < -10) {
+        drop.x = width + 10;
+      }
+    }
+
+    drawRain();
+    animationFrame = requestAnimationFrame(animateRain);
+  }
+
+  function updateRainAnimation() {
+    cancelAnimationFrame(animationFrame);
+    animationFrame = null;
+    previousTime = 0;
+
+    if (document.hidden) return;
+
+    if (reducedMotion.matches) {
+      drawRain();
+    } else {
+      animationFrame = requestAnimationFrame(animateRain);
+    }
+  }
+
+  function updateWeather() {
+    clearTimeout(returnToRainTimer);
+
+    if (cardDialog.open) {
+      weather.classList.add("is-sunny");
+    } else {
+      returnToRainTimer = setTimeout(() => {
+        weather.classList.remove("is-sunny");
+      }, sunlightHoldTime);
+    }
+  }
+
+  // Watch the existing dialog, so your card-opening code can stay in place.
+  const observer = new MutationObserver(updateWeather);
+
+  observer.observe(cardDialog, {
+    attributes: true,
+    attributeFilter: ["open"]
+  });
+
+  window.addEventListener("resize", resizeRain);
+  document.addEventListener("visibilitychange", updateRainAnimation);
+  reducedMotion.addEventListener("change", updateRainAnimation);
+
+  resizeRain();
+  updateRainAnimation();
+
+  if (cardDialog.open) {
+    weather.classList.add("is-sunny");
+  }
+})();
 </script>
-<script>
-  const projectIntro = document.getElementById("projectIntro");
-  const introPreviousOverflow = document.body.style.overflow;
-
-  projectIntro.addEventListener("close", () => {
-    document.body.style.overflow = introPreviousOverflow;
-  });
-
-  projectIntro.addEventListener("click", event => {
-    if (event.target !== projectIntro) return;
-
-    const bounds = projectIntro.getBoundingClientRect();
-    const clickedOutside =
-      event.clientX < bounds.left ||
-      event.clientX > bounds.right ||
-      event.clientY < bounds.top ||
-      event.clientY > bounds.bottom;
-
-    if (clickedOutside) projectIntro.close();
-  });
-
-  projectIntro.showModal();
-  document.body.style.overflow = "hidden";
-</script>F
 </body>
 </html>
