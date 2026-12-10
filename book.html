@@ -219,7 +219,7 @@
 
 .back-link:hover,
 .back-link:focus-visible {
-  background-color: #fff3a6;
+  background-color: #787875
   text-decoration: none;
 }
 header .archive-back-button {
@@ -239,7 +239,7 @@ header .archive-back-button {
 
 header .archive-back-button:hover,
 header .archive-back-button:focus-visible {
-  background: #fff3a6;
+  background: #787875;
   text-decoration: none;
 }
 
@@ -254,10 +254,29 @@ header .archive-back-button:focus-visible {
 </head>
 
 <body>
-  <header>
-    <a href="index.html" class="archive-back-button">Digital Postcard</a>
-    <a class="site-name" href="index.html">The Price of Luck</a>
-  </header>
+    <header>
+  <a
+    href="index.html"
+    style="
+      display: inline-flex;
+      align-items: center;
+      justify-self: start;
+      padding: 7px 14px;
+      border: 1px solid #191919;
+      border-radius: 999px;
+      background: white;
+      color: #191919;
+      font: 14px Georgia, serif;
+      text-decoration: none;
+      white-space: nowrap;
+    "
+    onmouseenter="this.style.backgroundColor='#787875'"
+    onmouseleave="this.style.backgroundColor='white'"
+  >Digital Postcard</a>
+
+  <a class="site-name" href="index.html">The Price of Luck</a>
+</header>
+
 
   <main class="collection-layout">
     <aside class="description" aria-labelledby="collection-title">
