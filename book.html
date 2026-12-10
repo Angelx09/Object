@@ -201,13 +201,61 @@
         width: 100%;
         margin: 0;
       }
+      .gallery figure:first-child img {
+  width: 75%;
+  margin: 0 auto;
+}
+.back-link {
+  display: inline-block;
+  padding: 7px 14px;
+  border: 1px solid #191919;
+  border-radius: 999px;
+  background: white;
+  color: #191919;
+  font: 14px Georgia, serif;
+  text-decoration: none;
+  transition: background-color .25s ease;
+}
+
+.back-link:hover,
+.back-link:focus-visible {
+  background-color: #fff3a6;
+  text-decoration: none;
+}
+header .archive-back-button {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 14px;
+  border: 1px solid #191919;
+  border-radius: 999px;
+  background: #fff;
+  color: #191919;
+  font: 14px Georgia, serif;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color .25s ease;
+}
+
+header .archive-back-button:hover,
+header .archive-back-button:focus-visible {
+  background: #fff3a6;
+  text-decoration: none;
+}
+
+@media (max-width: 700px) {
+  header .archive-back-button {
+    grid-row: 2;
+    justify-self: center;
+  }
+}
     }
   </style>
 </head>
 
 <body>
   <header>
-    <a class="back-link" href="index.html">← Postcard archive</a>
+    <a href="index.html" class="archive-back-button">Digital Postcard</a>
     <a class="site-name" href="index.html">The Price of Luck</a>
   </header>
 
